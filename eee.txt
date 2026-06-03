@@ -1,0 +1,2018 @@
+import { useState, type ReactNode } from "react";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
+import { motion } from "framer-motion";
+export function AdminLayout({ children, title, subtitle, actions }: {
+  children: ReactNode;
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar open={open} onClose={() => setOpen(false)} />
+      <div className="flex-1 flex flex-col min-w-0">
+        <Topbar onMenu={() => setOpen(true)} />
+        <main className="flex-1 p-4 lg:p-8">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex flex-wrap items-end justify-between gap-4 mb-6"
+          >
+            <div>
+              <h1 className="font-display text-3xl lg:text-4xl font-semibold text-gold-gradient">{title}</h1>
+              {subtitle && <p className="text-sm text-muted-foreground mt-1.5">{subtitle}</p>}
+            </div>
+            {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05 }}
+          >
+            {children}
+          </motion.div>
+        </main>
+      </div>
+    </div>
+  );
+}
+export function GlassCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`glass-strong rounded-2xl shadow-elegant ${className}`}>
+      {children}
+    </div>
+  );
+}
+export function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, string> = {
+    successful: "bg-success/15 text-success border-success/30",
+    pending: "bg-warning/15 text-warning border-warning/30",
+    processing: "bg-chart-5/15 text-chart-5 border-chart-5/30",
+    failed: "bg-destructive/15 text-destructive border-destructive/30",
+    active: "bg-success/15 text-success border-success/30",
+    suspended: "bg-destructive/15 text-destructive border-destructive/30",
+    open: "bg-warning/15 text-warning border-warning/30",
+    closed: "bg-muted text-muted-foreground border-border",
+    high: "bg-destructive/15 text-destructive border-destructive/30",
+    medium: "bg-warning/15 text-warning border-warning/30",
+    low: "bg-success/15 text-success border-success/30",
+  };
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${map[status] ?? "bg-muted text-muted-foreground border-border"}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
+      {status}
+    </span>
+  );
+}
+export function GoldButton({ children, onClick, variant = "solid", className = "", type = "button" }: {
+  children: ReactNode;
+  onClick?: () => void;
+  variant?: "solid" | "outline" | "ghost";
+  className?: string;
+  type?: "button" | "submit";
+}) {
+  const base = "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all";
+  const styles =
+    variant === "solid"
+      ? "bg-gold-gradient text-primary-foreground shadow-gold hover:opacity-90 hover:scale-[1.02]"
+      : variant === "outline"
+        ? "border border-gold/40 text-gold hover:bg-gold/10"
+        : "text-muted-foreground hover:text-foreground hover:bg-accent/60";
+  return (
+    <button type={type} onClick={onClick} className={`${base} ${styles} ${className}`}>
+      {children}
+    </button>
+  );
+}
+import { Link, useRouterState } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import {
+  LayoutDashboard, Package, Tag, ShoppingBag, Users, Wallet,
+  GitBranch, Bell, LifeBuoy, BarChart3, Settings, Shield, X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+const items = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/bundles", label: "Bundles", icon: Package },
+  { to: "/promotions", label: "Promotions", icon: Tag },
+  { to: "/orders", label: "Orders", icon: ShoppingBag },
+  { to: "/users", label: "Users", icon: Users },
+  { to: "/wallet", label: "Wallet", icon: Wallet },
+  { to: "/referrals", label: "Referrals", icon: GitBranch },
+  { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/support", label: "Support", icon: LifeBuoy },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/security", label: "Security", icon: Shield },
+] as const;
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <>
+      {/* Mobile overlay */}
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        onClick={onClose}
+      />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-72 transform border-r border-gold transition-transform lg:translate-x-0 lg:static lg:z-auto",
+          "bg-sidebar/95 backdrop-blur-xl",
+          open ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-gold/30 px-5">
+          <Link to="/" className="flex items-center gap-2.5" onClick={onClose}>
+            <div className="relative h-9 w-9 rounded-lg bg-gold-gradient flex items-center justify-center shadow-gold">
+              <span className="font-display text-lg font-bold text-primary-foreground">I</span>
+              <span className="absolute -inset-0.5 rounded-lg ring-1 ring-gold/30" />
+            </div>
+            <div className="leading-tight">
+              <div className="font-display text-base font-semibold tracking-wider text-gold-gradient">ICONDATABASE</div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Admin Console</div>
+            </div>
+          </Link>
+          <button onClick={onClose} className="lg:hidden text-muted-foreground hover:text-foreground">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <nav className="px-3 py-4 space-y-0.5 overflow-y-auto h-[calc(100%-4rem-5rem)]">
+          {items.map((item, i) => {
+            const active = path === item.to;
+            const Icon = item.icon;
+            return (
+              <motion.div
+                key={item.to}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.025, duration: 0.25 }}
+              >
+                <Link
+                  to={item.to}
+                  onClick={onClose}
+                  className={cn(
+                    "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all",
+                    active
+                      ? "bg-gradient-to-r from-gold/15 to-transparent text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60",
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active"
+                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-gold-gradient"
+                    />
+                  )}
+                  <Icon className={cn("h-4 w-4 shrink-0", active && "text-gold")} />
+                  <span className="font-medium tracking-wide">{item.label}</span>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </nav>
+        <div className="absolute bottom-0 inset-x-0 p-4 border-t border-gold/20">
+          <div className="glass rounded-xl p-3 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-gold-gradient flex items-center justify-center text-primary-foreground font-bold">A</div>
+            <div className="text-xs leading-tight">
+              <div className="font-medium text-foreground">Admin</div>
+              <div className="text-muted-foreground">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+import { Bell, Menu, Search } from "lucide-react";
+export function Topbar({ onMenu }: { onMenu: () => void }) {
+  return (
+    <header className="sticky top-0 z-30 h-16 border-b border-gold/20 bg-background/70 backdrop-blur-xl">
+      <div className="flex h-full items-center gap-3 px-4 lg:px-6">
+        <button onClick={onMenu} className="lg:hidden text-muted-foreground hover:text-foreground">
+          <Menu className="h-5 w-5" />
+        </button>
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            placeholder="Search orders, users, bundles…"
+            className="w-full h-10 rounded-lg bg-input/60 border border-gold/15 pl-10 pr-3 text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:border-gold/50 focus:bg-input transition"
+          />
+        </div>
+        <div className="ml-auto flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 glass px-3 py-1.5 rounded-full text-xs">
+            <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
+            <span className="text-muted-foreground">All systems</span>
+            <span className="text-success font-medium">operational</span>
+          </div>
+          <button className="relative h-10 w-10 rounded-lg glass flex items-center justify-center text-muted-foreground hover:text-gold transition">
+            <Bell className="h-4 w-4" />
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-gold" />
+          </button>
+          <div className="h-10 w-10 rounded-full bg-gold-gradient flex items-center justify-center text-primary-foreground font-bold shadow-gold">A</div>
+        </div>
+      </div>
+    </header>
+  );
+}
+// Mock data + types for ICONDATABASE admin dashboard
+export type OrderStatus = "pending" | "successful" | "failed" | "processing";
+export type Network = "MTN" | "Vodafone" | "AirtelTigo" | "Telecel" | "Glo";
+export interface Order {
+  id: string;
+  reference: string;
+  user: string;
+  phone: string;
+  network: Network;
+  bundle: string;
+  amount: number;
+  status: OrderStatus;
+  date: string;
+}
+export interface Bundle {
+  id: string;
+  name: string;
+  network: Network;
+  size: string;
+  price: number;
+  validity: string;
+  category: "Daily" | "Weekly" | "Monthly" | "Mega";
+  active: boolean;
+}
+export interface UserRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  walletBalance: number;
+  orders: number;
+  status: "active" | "suspended";
+  referrals: number;
+  joined: string;
+}
+export interface Promotion {
+  id: string;
+  code: string;
+  type: "percentage" | "fixed";
+  value: number;
+  startDate: string;
+  endDate: string;
+  active: boolean;
+  uses: number;
+}
+export interface Ticket {
+  id: string;
+  subject: string;
+  user: string;
+  status: "open" | "pending" | "closed";
+  priority: "low" | "medium" | "high";
+  updated: string;
+}
+const networks: Network[] = ["MTN", "Vodafone", "AirtelTigo", "Telecel", "Glo"];
+const names = ["Kwame Mensah", "Akua Asante", "Yaw Boateng", "Ama Owusu", "Kofi Annan", "Esi Darko", "Nana Adjei", "Abena Pokuaa", "Kojo Antwi", "Adwoa Safo"];
+const bundleNames = ["1GB Daily", "5GB Weekly", "10GB Monthly", "20GB Mega", "Social Pack", "Night Bundle"];
+const seed = (n: number) => ((n * 9301 + 49297) % 233280) / 233280;
+export const mockOrders: Order[] = Array.from({ length: 32 }, (_, i) => {
+  const s = ["pending", "successful", "failed", "processing"] as OrderStatus[];
+  return {
+    id: `ord_${1000 + i}`,
+    reference: `ICN-${(2024090 + i).toString(16).toUpperCase()}`,
+    user: names[i % names.length],
+    phone: `+233${(240000000 + Math.floor(seed(i) * 9999999)).toString().slice(0, 9)}`,
+    network: networks[i % networks.length],
+    bundle: bundleNames[i % bundleNames.length],
+    amount: Math.round(seed(i + 7) * 200 + 5),
+    status: s[i % 4],
+    date: new Date(Date.now() - i * 3600_000 * (1 + seed(i) * 6)).toISOString(),
+  };
+});
+export const mockBundles: Bundle[] = bundleNames.flatMap((n, i) =>
+  networks.slice(0, 4).map((net, j) => ({
+    id: `bdl_${i}_${j}`,
+    name: `${net} ${n}`,
+    network: net,
+    size: n.split(" ")[0],
+    price: Math.round((i + 1) * 8 + j * 3 + 4),
+    validity: n.includes("Daily") ? "1 day" : n.includes("Weekly") ? "7 days" : "30 days",
+    category: (n.includes("Daily") ? "Daily" : n.includes("Weekly") ? "Weekly" : n.includes("Mega") ? "Mega" : "Monthly") as Bundle["category"],
+    active: (i + j) % 5 !== 0,
+  })),
+);
+export const mockUsers: UserRow[] = names.flatMap((n, i) =>
+  Array.from({ length: 3 }, (_, k) => ({
+    id: `usr_${i}${k}`,
+    name: n,
+    email: `${n.split(" ")[0].toLowerCase()}${i}${k}@icon.gh`,
+    phone: `+2332${(40000000 + i * 17 + k).toString().slice(0, 9)}`,
+    walletBalance: Math.round(seed(i * k + 3) * 1500),
+    orders: Math.floor(seed(i + k) * 80),
+    status: (i + k) % 7 === 0 ? "suspended" : "active",
+    referrals: Math.floor(seed(i * 3 + k) * 25),
+    joined: new Date(Date.now() - (i * 30 + k * 5) * 86400_000).toISOString(),
+  })),
+);
+export const mockPromos: Promotion[] = [
+  { id: "p1", code: "WELCOME10", type: "percentage", value: 10, startDate: "2025-05-01", endDate: "2026-12-31", active: true, uses: 412 },
+  { id: "p2", code: "GOLDEN20", type: "percentage", value: 20, startDate: "2025-06-01", endDate: "2026-07-15", active: true, uses: 187 },
+  { id: "p3", code: "FLAT5", type: "fixed", value: 5, startDate: "2025-04-15", endDate: "2026-06-30", active: false, uses: 56 },
+  { id: "p4", code: "VIP50", type: "fixed", value: 50, startDate: "2025-07-01", endDate: "2026-12-31", active: true, uses: 23 },
+];
+export const mockTickets: Ticket[] = [
+  { id: "t1", subject: "Bundle not delivered", user: "Kwame Mensah", status: "open", priority: "high", updated: "2h ago" },
+  { id: "t2", subject: "Wallet top-up issue", user: "Akua Asante", status: "pending", priority: "medium", updated: "5h ago" },
+  { id: "t3", subject: "Refund request ICN-3F2A", user: "Yaw Boateng", status: "open", priority: "high", updated: "1d ago" },
+  { id: "t4", subject: "Login problem", user: "Ama Owusu", status: "closed", priority: "low", updated: "3d ago" },
+  { id: "t5", subject: "Referral commission missing", user: "Kofi Annan", status: "pending", priority: "medium", updated: "1d ago" },
+];
+export const revenueData = Array.from({ length: 12 }, (_, i) => ({
+  month: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i],
+  revenue: Math.round(8000 + seed(i) * 28000 + i * 1500),
+  orders: Math.round(120 + seed(i + 3) * 400 + i * 18),
+}));
+export const dailyOrdersData = Array.from({ length: 14 }, (_, i) => ({
+  day: `D${i + 1}`,
+  orders: Math.round(40 + seed(i + 11) * 120),
+  failed: Math.round(2 + seed(i + 1) * 12),
+}));
+export const networkPerformance = networks.slice(0, 4).map((n, i) => ({
+  network: n,
+  share: Math.round(15 + seed(i + 4) * 40),
+}));
+export const topReferrers = names.slice(0, 6).map((n, i) => ({
+  name: n,
+  referrals: 80 - i * 9 + Math.floor(seed(i) * 5),
+  earnings: 1200 - i * 130 + Math.floor(seed(i + 2) * 80),
+}));
+export const stats = {
+  walletBalance: 248_392.55,
+  totalOrders: 12_847,
+  todayOrders: 184,
+  pendingOrders: 27,
+  successfulOrders: 12_103,
+  failedOrders: 717,
+  revenue: 184_220.42,
+  activeUsers: 4_217,
+};
+import { createFileRoute } from "@tanstack/react-router";
+import { AdminLayout, GlassCard } from "@/components/admin/AdminLayout";
+import { revenueData, dailyOrdersData, networkPerformance } from "@/lib/admin-data";
+import { LineChart, Line, AreaChart, Area, BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, RadialBarChart, RadialBar, Legend } from "recharts";
+export const Route = createFileRoute("/analytics")({
+  head: () => ({ meta: [{ title: "Analytics — ICONDATABASE" }, { name: "description", content: "Sales, revenue, network performance and order analytics." }] }),
+  component: Analytics,
+});
+const tip = { contentStyle: { background: "oklch(0.16 0.008 90)", border: "1px solid oklch(0.82 0.16 86 / 0.3)", borderRadius: 8 } };
+function Analytics() {
+  return (
+    <AdminLayout title="Analytics" subtitle="Deep performance insight across sales, revenue and networks.">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-1">Monthly Revenue</h3>
+          <p className="text-xs text-muted-foreground mb-4">12-month performance</p>
+          <div className="h-64">
+            <ResponsiveContainer>
+              <AreaChart data={revenueData}>
+                <defs>
+                  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="oklch(0.82 0.16 86)" stopOpacity={0.6} />
+                    <stop offset="100%" stopColor="oklch(0.82 0.16 86)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="oklch(0.3 0.02 86 / 0.2)" strokeDasharray="3 3" />
+                <XAxis dataKey="month" stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <YAxis stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <Tooltip {...tip} />
+                <Area type="monotone" dataKey="revenue" stroke="oklch(0.82 0.16 86)" strokeWidth={2} fill="url(#rev)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-1">Monthly Orders</h3>
+          <p className="text-xs text-muted-foreground mb-4">Volume trend</p>
+          <div className="h-64">
+            <ResponsiveContainer>
+              <LineChart data={revenueData}>
+                <CartesianGrid stroke="oklch(0.3 0.02 86 / 0.2)" strokeDasharray="3 3" />
+                <XAxis dataKey="month" stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <YAxis stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <Tooltip {...tip} />
+                <Line type="monotone" dataKey="orders" stroke="oklch(0.72 0.17 155)" strokeWidth={2.5} dot={{ fill: "oklch(0.72 0.17 155)", r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-1">Daily Order Performance</h3>
+          <p className="text-xs text-muted-foreground mb-4">Successful vs failed (14 days)</p>
+          <div className="h-64">
+            <ResponsiveContainer>
+              <BarChart data={dailyOrdersData}>
+                <CartesianGrid stroke="oklch(0.3 0.02 86 / 0.2)" strokeDasharray="3 3" />
+                <XAxis dataKey="day" stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <YAxis stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <Tooltip {...tip} />
+                <Bar dataKey="orders" stackId="a" fill="oklch(0.82 0.16 86)" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="failed" stackId="a" fill="oklch(0.62 0.22 22)" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-1">Network Performance</h3>
+          <p className="text-xs text-muted-foreground mb-4">Order share by network</p>
+          <div className="h-64">
+            <ResponsiveContainer>
+              <RadialBarChart cx="50%" cy="50%" innerRadius="20%" outerRadius="100%" data={networkPerformance} startAngle={90} endAngle={-270}>
+                <RadialBar background dataKey="share" cornerRadius={8} fill="oklch(0.82 0.16 86)" />
+                <Legend iconSize={8} layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip {...tip} />
+              </RadialBarChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+      </div>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Plus, Edit2, Trash2, Power, Search } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { mockBundles } from "@/lib/admin-data";
+export const Route = createFileRoute("/bundles")({
+  head: () => ({ meta: [{ title: "Bundles — ICONDATABASE" }, { name: "description", content: "Manage data bundle catalog, pricing and network assignment." }] }),
+  component: Bundles,
+});
+function Bundles() {
+  const [bundles, setBundles] = useState(mockBundles);
+  const [q, setQ] = useState("");
+  const [net, setNet] = useState<string>("All");
+  const filtered = bundles.filter(b =>
+    (net === "All" || b.network === net) &&
+    (q === "" || b.name.toLowerCase().includes(q.toLowerCase())),
+  );
+  const toggle = (id: string) => setBundles(bs => bs.map(b => b.id === id ? { ...b, active: !b.active } : b));
+  const remove = (id: string) => setBundles(bs => bs.filter(b => b.id !== id));
+  return (
+    <AdminLayout
+      title="Bundle Management"
+      subtitle="Configure your data bundle catalog across all networks."
+      actions={<GoldButton><Plus className="h-4 w-4" /> Add Bundle</GoldButton>}
+    >
+      <GlassCard className="p-5">
+        <div className="flex flex-wrap gap-3 mb-5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search bundles…" className="w-full h-10 rounded-lg bg-input/60 border border-gold/15 pl-10 pr-3 text-sm focus:outline-none focus:border-gold/50" />
+          </div>
+          <div className="flex gap-1 rounded-lg bg-input/40 p-1 border border-gold/15">
+            {["All", "MTN", "Vodafone", "AirtelTigo", "Telecel"].map(n => (
+              <button key={n} onClick={() => setNet(n)} className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${net === n ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{n}</button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          {filtered.map(b => (
+            <div key={b.id} className="glass rounded-xl p-4 hover:border-gold/40 transition group">
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-gold">{b.network} · {b.category}</div>
+                  <div className="font-display text-lg font-semibold mt-1">{b.name}</div>
+                </div>
+                <StatusBadge status={b.active ? "active" : "suspended"} />
+              </div>
+              <div className="flex items-baseline gap-2 mb-3">
+                <span className="font-display text-2xl text-gold-gradient font-bold">GH₵{b.price}</span>
+                <span className="text-xs text-muted-foreground">/ {b.size} · {b.validity}</span>
+              </div>
+              <div className="flex gap-1.5 pt-3 border-t border-gold/15">
+                <button className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-xs text-muted-foreground hover:text-gold hover:bg-gold/10 transition"><Edit2 className="h-3 w-3" /> Edit</button>
+                <button onClick={() => toggle(b.id)} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-xs text-muted-foreground hover:text-gold hover:bg-gold/10 transition"><Power className="h-3 w-3" /> {b.active ? "Disable" : "Enable"}</button>
+                <button onClick={() => remove(b.id)} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition"><Trash2 className="h-3 w-3" /> Delete</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </GlassCard>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Send, Mail, MessageSquare, Bell, Users } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton } from "@/components/admin/AdminLayout";
+export const Route = createFileRoute("/notifications")({
+  head: () => ({ meta: [{ title: "Notifications — ICONDATABASE" }, { name: "description", content: "Broadcast messages, email and SMS notifications to users." }] }),
+  component: Notifs,
+});
+function Notifs() {
+  const [channel, setChannel] = useState<"push" | "email" | "sms">("push");
+  const [audience, setAudience] = useState<"all" | "active" | "user">("all");
+  return (
+    <AdminLayout title="Notification Center" subtitle="Broadcast messages across push, email and SMS channels.">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <GlassCard className="lg:col-span-2 p-6">
+          <h3 className="font-display text-lg font-semibold mb-5">Compose Message</h3>
+          <div className="space-y-5">
+            <div>
+              <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">Channel</label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { k: "push", label: "Push", Icon: Bell },
+                  { k: "email", label: "Email", Icon: Mail },
+                  { k: "sms", label: "SMS", Icon: MessageSquare },
+                ].map(c => {
+                  const Icon = c.Icon;
+                  return (
+                    <button key={c.k} onClick={() => setChannel(c.k as any)} className={`p-3 rounded-lg border text-sm font-medium flex flex-col items-center gap-1.5 transition ${channel === c.k ? "border-gold bg-gold/10 text-gold" : "border-border hover:border-gold/40 text-muted-foreground"}`}>
+                      <Icon className="h-4 w-4" /> {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">Audience</label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { k: "all", label: "All Users" },
+                  { k: "active", label: "Active Only" },
+                  { k: "user", label: "Specific User" },
+                ].map(a => (
+                  <button key={a.k} onClick={() => setAudience(a.k as any)} className={`p-3 rounded-lg border text-sm font-medium transition ${audience === a.k ? "border-gold bg-gold/10 text-gold" : "border-border hover:border-gold/40 text-muted-foreground"}`}>{a.label}</button>
+                ))}
+              </div>
+            </div>
+            {audience === "user" && (
+              <input placeholder="Search user by phone or email…" className="w-full h-11 rounded-lg bg-input/60 border border-gold/15 px-4 text-sm focus:outline-none focus:border-gold/50" />
+            )}
+            {channel !== "push" && (
+              <input placeholder="Subject" className="w-full h-11 rounded-lg bg-input/60 border border-gold/15 px-4 text-sm focus:outline-none focus:border-gold/50" />
+            )}
+            <div>
+              <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">Message</label>
+              <textarea rows={6} placeholder="Type your message here…" className="w-full rounded-lg bg-input/60 border border-gold/15 px-4 py-3 text-sm focus:outline-none focus:border-gold/50 resize-none" />
+            </div>
+            <div className="flex justify-end gap-2">
+              <GoldButton variant="ghost">Save Draft</GoldButton>
+              <GoldButton><Send className="h-4 w-4" /> Send Now</GoldButton>
+            </div>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <h3 className="font-display text-lg font-semibold mb-4">Channel Stats</h3>
+          <div className="space-y-3">
+            {[
+              { l: "Push delivered", v: "12,408", icon: Bell },
+              { l: "Emails sent", v: "8,921", icon: Mail },
+              { l: "SMS sent", v: "3,267", icon: MessageSquare },
+              { l: "Open rate", v: "68.4%", icon: Users },
+            ].map(s => {
+              const Icon = s.icon;
+              return (
+                <div key={s.l} className="flex items-center gap-3 p-3 rounded-lg bg-accent/30">
+                  <div className="h-9 w-9 rounded-lg bg-gold/15 text-gold flex items-center justify-center"><Icon className="h-4 w-4" /></div>
+                  <div className="flex-1">
+                    <div className="text-xs text-muted-foreground">{s.l}</div>
+                    <div className="font-semibold">{s.v}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </GlassCard>
+      </div>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, Download, X, RefreshCw, RotateCcw } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { mockOrders, type Order, type OrderStatus } from "@/lib/admin-data";
+export const Route = createFileRoute("/orders")({
+  head: () => ({ meta: [{ title: "Orders — ICONDATABASE" }, { name: "description", content: "Live orders, manual processing and refund management." }] }),
+  component: Orders,
+});
+function Orders() {
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState<OrderStatus | "all">("all");
+  const [selected, setSelected] = useState<Order | null>(null);
+  const filtered = useMemo(() => mockOrders.filter(o =>
+    (status === "all" || o.status === status) &&
+    (q === "" || o.reference.toLowerCase().includes(q.toLowerCase()) || o.user.toLowerCase().includes(q.toLowerCase()) || o.phone.includes(q))
+  ), [q, status]);
+  const exportCsv = () => {
+    const rows = [["Reference", "User", "Phone", "Network", "Bundle", "Amount", "Status", "Date"], ...filtered.map(o => [o.reference, o.user, o.phone, o.network, o.bundle, o.amount, o.status, o.date])];
+    const csv = rows.map(r => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "orders.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <AdminLayout
+      title="Orders"
+      subtitle="Live order feed with manual processing and refund controls."
+      actions={
+        <>
+          <GoldButton variant="outline" onClick={exportCsv}><Download className="h-4 w-4" /> Export CSV</GoldButton>
+          <GoldButton><RefreshCw className="h-4 w-4" /> Refresh</GoldButton>
+        </>
+      }
+    >
+      <GlassCard className="p-5">
+        <div className="flex flex-wrap gap-3 mb-5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search reference, user, phone…" className="w-full h-10 rounded-lg bg-input/60 border border-gold/15 pl-10 pr-3 text-sm focus:outline-none focus:border-gold/50" />
+          </div>
+          <div className="flex gap-1 rounded-lg bg-input/40 p-1 border border-gold/15 overflow-x-auto">
+            {(["all", "pending", "processing", "successful", "failed"] as const).map(s => (
+              <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize whitespace-nowrap transition ${status === s ? "bg-gold-gradient text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{s}</button>
+            ))}
+          </div>
+        </div>
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-sm">
+            <thead className="text-[11px] uppercase tracking-wider text-muted-foreground border-b border-gold/20">
+              <tr>
+                <th className="text-left py-3 font-medium">Reference</th>
+                <th className="text-left py-3 font-medium">User</th>
+                <th className="text-left py-3 font-medium">Phone</th>
+                <th className="text-left py-3 font-medium">Network</th>
+                <th className="text-left py-3 font-medium">Bundle</th>
+                <th className="text-right py-3 font-medium">Amount</th>
+                <th className="text-left py-3 font-medium pl-4">Status</th>
+                <th className="text-right py-3 font-medium">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(o => (
+                <tr key={o.id} className="border-b border-border/30 hover:bg-accent/20 transition">
+                  <td className="py-3 font-mono text-xs text-gold">{o.reference}</td>
+                  <td className="py-3 whitespace-nowrap">{o.user}</td>
+                  <td className="py-3 text-muted-foreground font-mono text-xs">{o.phone}</td>
+                  <td className="py-3"><span className="text-xs px-2 py-0.5 rounded bg-accent/60">{o.network}</span></td>
+                  <td className="py-3 text-muted-foreground whitespace-nowrap">{o.bundle}</td>
+                  <td className="py-3 text-right font-medium">GH₵ {o.amount}</td>
+                  <td className="py-3 pl-4"><StatusBadge status={o.status} /></td>
+                  <td className="py-3 text-right"><button onClick={() => setSelected(o)} className="text-xs text-gold hover:underline">View</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {filtered.length === 0 && <div className="text-center py-12 text-muted-foreground text-sm">No orders match your filters.</div>}
+      </GlassCard>
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }}
+              onClick={e => e.stopPropagation()}
+              className="glass-strong rounded-2xl shadow-elegant max-w-md w-full p-6"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Order Details</div>
+                  <div className="font-mono text-lg text-gold-gradient">{selected.reference}</div>
+                </div>
+                <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground"><X className="h-5 w-5" /></button>
+              </div>
+              <div className="space-y-3 text-sm">
+                {[
+                  ["User", selected.user], ["Phone", selected.phone], ["Network", selected.network],
+                  ["Bundle", selected.bundle], ["Amount", `GH₵ ${selected.amount}`],
+                  ["Date", new Date(selected.date).toLocaleString()],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between border-b border-border/30 pb-2">
+                    <span className="text-muted-foreground">{k}</span><span className="font-medium">{v}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-muted-foreground">Status</span><StatusBadge status={selected.status} />
+                </div>
+              </div>
+              <div className="flex gap-2 mt-6">
+                <GoldButton className="flex-1"><RefreshCw className="h-4 w-4" /> Process Manually</GoldButton>
+                <GoldButton variant="outline" className="flex-1"><RotateCcw className="h-4 w-4" /> Refund</GoldButton>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Plus, Edit2, Trash2, Tag, Calendar, Percent } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { mockPromos } from "@/lib/admin-data";
+export const Route = createFileRoute("/promotions")({
+  head: () => ({ meta: [{ title: "Promotions — ICONDATABASE" }, { name: "description", content: "Create and manage promotional codes and discount campaigns." }] }),
+  component: Promotions,
+});
+function Promotions() {
+  const [promos, setPromos] = useState(mockPromos);
+  const toggle = (id: string) => setPromos(ps => ps.map(p => p.id === id ? { ...p, active: !p.active } : p));
+  const remove = (id: string) => setPromos(ps => ps.filter(p => p.id !== id));
+  return (
+    <AdminLayout
+      title="Promotions"
+      subtitle="Discount codes, seasonal campaigns and percentage-based offers."
+      actions={<GoldButton><Plus className="h-4 w-4" /> Create Promotion</GoldButton>}
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {promos.map(p => (
+          <GlassCard key={p.id} className="p-5 relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 h-28 w-28 rounded-full bg-gold/10 blur-2xl" />
+            <div className="relative">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-xl bg-gold-gradient flex items-center justify-center text-primary-foreground shadow-gold">
+                    {p.type === "percentage" ? <Percent className="h-5 w-5" /> : <Tag className="h-5 w-5" />}
+                  </div>
+                  <div>
+                    <div className="font-mono text-lg font-bold text-gold-gradient">{p.code}</div>
+                    <div className="text-xs text-muted-foreground capitalize">{p.type} discount</div>
+                  </div>
+                </div>
+                <StatusBadge status={p.active ? "active" : "suspended"} />
+              </div>
+              <div className="font-display text-4xl font-bold mb-3">
+                {p.type === "percentage" ? `${p.value}%` : `GH₵${p.value}`}
+                <span className="text-sm font-sans font-normal text-muted-foreground ml-2">OFF</span>
+              </div>
+              <div className="space-y-2 text-xs text-muted-foreground border-t border-gold/15 pt-3">
+                <div className="flex items-center gap-2"><Calendar className="h-3 w-3" /> {p.startDate} → {p.endDate}</div>
+                <div className="flex items-center justify-between">
+                  <span>Total uses</span><span className="text-foreground font-semibold">{p.uses}</span>
+                </div>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <button onClick={() => toggle(p.id)} className="flex-1 py-2 rounded-lg text-xs border border-gold/30 text-gold hover:bg-gold/10 transition">{p.active ? "Deactivate" : "Activate"}</button>
+                <button className="px-3 py-2 rounded-lg border border-border hover:border-gold/30 transition"><Edit2 className="h-3.5 w-3.5" /></button>
+                <button onClick={() => remove(p.id)} className="px-3 py-2 rounded-lg border border-border hover:border-destructive/40 hover:text-destructive transition"><Trash2 className="h-3.5 w-3.5" /></button>
+              </div>
+            </div>
+          </GlassCard>
+        ))}
+      </div>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { Trophy, GitBranch, Coins, TrendingUp } from "lucide-react";
+import { AdminLayout, GlassCard } from "@/components/admin/AdminLayout";
+import { topReferrers } from "@/lib/admin-data";
+export const Route = createFileRoute("/referrals")({
+  head: () => ({ meta: [{ title: "Referrals — ICONDATABASE" }, { name: "description", content: "Referral statistics, earnings, commissions and top performers." }] }),
+  component: Referrals,
+});
+function Referrals() {
+  const totals = topReferrers.reduce((a, r) => ({ refs: a.refs + r.referrals, earn: a.earn + r.earnings }), { refs: 0, earn: 0 });
+  return (
+    <AdminLayout title="Referral System" subtitle="Network growth, commissions and top advocates.">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+        {[
+          { l: "Total Referrals", v: totals.refs, i: GitBranch },
+          { l: "Total Earnings", v: `GH₵ ${totals.earn.toLocaleString()}`, i: Coins },
+          { l: "Active Referrers", v: 89, i: Trophy },
+          { l: "Conversion Rate", v: "34.6%", i: TrendingUp },
+        ].map(s => {
+          const Icon = s.i;
+          return (
+            <GlassCard key={s.l} className="p-5">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.l}</div>
+                <div className="h-9 w-9 rounded-lg bg-gold/10 text-gold flex items-center justify-center"><Icon className="h-4 w-4" /></div>
+              </div>
+              <div className="font-display text-2xl font-bold mt-2 text-gold-gradient">{s.v}</div>
+            </GlassCard>
+          );
+        })}
+      </div>
+      <GlassCard className="p-5">
+        <h3 className="font-display text-lg font-semibold mb-4">Top Referrers</h3>
+        <div className="space-y-2">
+          {topReferrers.map((r, i) => (
+            <div key={r.name} className="flex items-center gap-4 p-3 rounded-lg hover:bg-accent/30 transition">
+              <div className={`h-10 w-10 rounded-full flex items-center justify-center font-display font-bold text-lg ${i === 0 ? "bg-gold-gradient text-primary-foreground shadow-gold" : i < 3 ? "bg-gold/15 text-gold" : "bg-accent text-muted-foreground"}`}>
+                {i + 1}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-medium">{r.name}</div>
+                <div className="text-xs text-muted-foreground">{r.referrals} successful referrals</div>
+              </div>
+              <div className="text-right">
+                <div className="font-display font-bold text-lg text-gold-gradient">GH₵ {r.earnings}</div>
+                <div className="text-xs text-muted-foreground">earned</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </GlassCard>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { Shield, Lock, UserCheck, FileText, Plus } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+export const Route = createFileRoute("/security")({
+  head: () => ({ meta: [{ title: "Security — ICONDATABASE" }, { name: "description", content: "Admin accounts, roles, permissions and audit logs." }] }),
+  component: Security,
+});
+const admins = [
+  { name: "Kwame Mensah", email: "kwame@icondatabase.gh", role: "Super Admin", status: "active", last: "Online now" },
+  { name: "Akua Asante", email: "akua@icondatabase.gh", role: "Finance Admin", status: "active", last: "12m ago" },
+  { name: "Yaw Boateng", email: "yaw@icondatabase.gh", role: "Support Admin", status: "active", last: "2h ago" },
+  { name: "Ama Owusu", email: "ama@icondatabase.gh", role: "Operations", status: "suspended", last: "5d ago" },
+];
+const logs = [
+  { actor: "Kwame Mensah", action: "Approved withdrawal", target: "GH₵ 250 → Akua Asante", time: "2m ago" },
+  { actor: "System", action: "Auto-processed orders", target: "12 orders delivered", time: "8m ago" },
+  { actor: "Yaw Boateng", action: "Closed ticket", target: "Ticket #T-3924", time: "1h ago" },
+  { actor: "Kwame Mensah", action: "Updated bundle pricing", target: "MTN 10GB Monthly", time: "3h ago" },
+  { actor: "Akua Asante", action: "Suspended user", target: "Ama Owusu", time: "1d ago" },
+  { actor: "System", action: "Failed login attempts", target: "5 attempts from IP 102.•.•.•", time: "1d ago" },
+];
+const perms = [
+  { role: "Super Admin", count: 1, perms: ["All Permissions"] },
+  { role: "Finance Admin", count: 2, perms: ["Wallet", "Withdrawals", "Refunds", "Analytics"] },
+  { role: "Support Admin", count: 4, perms: ["Tickets", "User View", "Order View"] },
+  { role: "Operations", count: 3, perms: ["Bundles", "Orders", "Promotions"] },
+];
+function Security() {
+  return (
+    <AdminLayout title="Security" subtitle="Admin accounts, role-based access and full audit trail." actions={<GoldButton><Plus className="h-4 w-4" /> Add Admin</GoldButton>}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+        {[
+          { l: "Admins", v: admins.length, i: UserCheck },
+          { l: "Roles", v: perms.length, i: Shield },
+          { l: "2FA Enabled", v: "100%", i: Lock },
+          { l: "Audit Events (24h)", v: 142, i: FileText },
+        ].map(s => {
+          const Icon = s.i;
+          return (
+            <GlassCard key={s.l} className="p-5">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.l}</div>
+                <div className="h-9 w-9 rounded-lg bg-gold/10 text-gold flex items-center justify-center"><Icon className="h-4 w-4" /></div>
+              </div>
+              <div className="font-display text-3xl font-bold mt-2 text-gold-gradient">{s.v}</div>
+            </GlassCard>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-4">Admin Accounts</h3>
+          <div className="space-y-2">
+            {admins.map(a => (
+              <div key={a.email} className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent/30 transition">
+                <div className="h-10 w-10 rounded-full bg-gold-gradient flex items-center justify-center text-primary-foreground font-bold">{a.name[0]}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-sm truncate">{a.name}</div>
+                  <div className="text-xs text-muted-foreground truncate">{a.email}</div>
+                </div>
+                <div className="hidden sm:block text-xs text-gold">{a.role}</div>
+                <StatusBadge status={a.status} />
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-4">Roles & Permissions</h3>
+          <div className="space-y-3">
+            {perms.map(p => (
+              <div key={p.role} className="p-4 rounded-lg bg-accent/30 border border-gold/15">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="font-medium">{p.role}</div>
+                  <span className="text-xs text-muted-foreground">{p.count} member{p.count > 1 ? "s" : ""}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {p.perms.map(pm => (
+                    <span key={pm} className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/10 text-gold border border-gold/20">{pm}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
+      <GlassCard className="p-5">
+        <h3 className="font-display text-lg font-semibold mb-4">Audit Log</h3>
+        <div className="space-y-1">
+          {logs.map((l, i) => (
+            <div key={i} className="flex items-center gap-4 p-3 rounded-lg hover:bg-accent/30 transition text-sm">
+              <div className="h-2 w-2 rounded-full bg-gold shrink-0" />
+              <div className="font-medium min-w-[140px] truncate">{l.actor}</div>
+              <div className="text-muted-foreground flex-1 min-w-0">
+                <span className="text-foreground">{l.action}</span>: {l.target}
+              </div>
+              <div className="text-xs text-muted-foreground whitespace-nowrap">{l.time}</div>
+            </div>
+          ))}
+        </div>
+      </GlassCard>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Upload, Save } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton } from "@/components/admin/AdminLayout";
+export const Route = createFileRoute("/settings")({
+  head: () => ({ meta: [{ title: "Settings — ICONDATABASE" }, { name: "description", content: "Site configuration, branding, social links and API keys." }] }),
+  component: Settings,
+});
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">{label}</label>
+      {children}
+    </div>
+  );
+}
+const input = "w-full h-11 rounded-lg bg-input/60 border border-gold/15 px-4 text-sm focus:outline-none focus:border-gold/50 transition";
+function Settings() {
+  const [maintenance, setMaintenance] = useState(false);
+  return (
+    <AdminLayout title="Settings" subtitle="Platform configuration and integrations." actions={<GoldButton><Save className="h-4 w-4" /> Save All</GoldButton>}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <GlassCard className="p-6">
+          <h3 className="font-display text-lg font-semibold mb-5">Site Identity</h3>
+          <div className="space-y-4">
+            <Field label="Site Name"><input defaultValue="ICONDATABASE" className={input} /></Field>
+            <Field label="Tagline"><input defaultValue="Ghana's premier data bundle marketplace" className={input} /></Field>
+            <Field label="Logo">
+              <div className="flex items-center gap-3 p-4 rounded-lg border border-dashed border-gold/30 hover:border-gold/50 transition cursor-pointer">
+                <div className="h-12 w-12 rounded-lg bg-gold-gradient flex items-center justify-center text-primary-foreground font-display font-bold text-xl">I</div>
+                <div className="flex-1">
+                  <div className="text-sm font-medium">Upload new logo</div>
+                  <div className="text-xs text-muted-foreground">PNG or SVG, up to 2MB</div>
+                </div>
+                <Upload className="h-5 w-5 text-gold" />
+              </div>
+            </Field>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <h3 className="font-display text-lg font-semibold mb-5">Contact & Social</h3>
+          <div className="space-y-4">
+            <Field label="WhatsApp Number"><input defaultValue="+233 20 123 4567" className={input} /></Field>
+            <Field label="Facebook URL"><input defaultValue="https://facebook.com/icondatabase" className={input} /></Field>
+            <Field label="Instagram URL"><input defaultValue="https://instagram.com/icondatabase" className={input} /></Field>
+            <Field label="Support Email"><input defaultValue="support@icondatabase.gh" className={input} /></Field>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <h3 className="font-display text-lg font-semibold mb-5">API Keys</h3>
+          <div className="space-y-4">
+            <Field label="Payment Gateway Key"><input type="password" defaultValue="sk_live_•••••••••••••••••" className={input + " font-mono"} /></Field>
+            <Field label="SMS Provider Key"><input type="password" defaultValue="hubtel_•••••••••••••" className={input + " font-mono"} /></Field>
+            <Field label="Network API Key"><input type="password" defaultValue="net_•••••••••••••••••" className={input + " font-mono"} /></Field>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <h3 className="font-display text-lg font-semibold mb-5">System</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-4 rounded-lg bg-accent/30 border border-gold/15">
+              <div>
+                <div className="font-medium">Maintenance Mode</div>
+                <div className="text-xs text-muted-foreground">Temporarily disable customer-facing portal</div>
+              </div>
+              <button onClick={() => setMaintenance(!maintenance)} className={`relative h-7 w-12 rounded-full transition ${maintenance ? "bg-gold-gradient" : "bg-input"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-background shadow transition-all ${maintenance ? "left-[26px]" : "left-0.5"}`} />
+              </button>
+            </div>
+            <div className="flex items-center justify-between p-4 rounded-lg bg-accent/30 border border-gold/15">
+              <div>
+                <div className="font-medium">Auto-process orders</div>
+                <div className="text-xs text-muted-foreground">Auto-deliver bundles upon payment</div>
+              </div>
+              <div className="h-7 w-12 rounded-full bg-gold-gradient relative"><span className="absolute top-0.5 left-[26px] h-6 w-6 rounded-full bg-background shadow" /></div>
+            </div>
+            <Field label="Default Commission Rate"><input defaultValue="5" className={input} /></Field>
+          </div>
+        </GlassCard>
+      </div>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Send, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { mockTickets, type Ticket } from "@/lib/admin-data";
+export const Route = createFileRoute("/support")({
+  head: () => ({ meta: [{ title: "Support — ICONDATABASE" }, { name: "description", content: "Customer support tickets, replies and status management." }] }),
+  component: Support,
+});
+function Support() {
+  const [tickets, setTickets] = useState(mockTickets);
+  const [open, setOpen] = useState<Ticket | null>(null);
+  const close = (id: string) => setTickets(ts => ts.map(t => t.id === id ? { ...t, status: "closed" } : t));
+  return (
+    <AdminLayout title="Support Center" subtitle="Tickets, conversations and resolution workflows.">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+        {[
+          { l: "Open", v: tickets.filter(t => t.status === "open").length, c: "text-warning" },
+          { l: "Pending", v: tickets.filter(t => t.status === "pending").length, c: "text-chart-5" },
+          { l: "Closed", v: tickets.filter(t => t.status === "closed").length, c: "text-muted-foreground" },
+          { l: "Avg. Response", v: "1h 24m", c: "text-gold" },
+        ].map(s => (
+          <GlassCard key={s.l} className="p-5">
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.l}</div>
+            <div className={`font-display text-3xl font-bold mt-2 ${s.c}`}>{s.v}</div>
+          </GlassCard>
+        ))}
+      </div>
+      <GlassCard className="p-5">
+        <h3 className="font-display text-lg font-semibold mb-4">All Tickets</h3>
+        <div className="space-y-2">
+          {tickets.map(t => (
+            <div key={t.id} className="flex items-center gap-4 p-4 rounded-lg hover:bg-accent/30 border border-border/30 transition group">
+              <div className="h-10 w-10 rounded-full bg-gold/15 text-gold flex items-center justify-center font-bold">{t.user[0]}</div>
+              <div className="flex-1 min-w-0">
+                <div className="font-medium truncate">{t.subject}</div>
+                <div className="text-xs text-muted-foreground">{t.user} · {t.updated}</div>
+              </div>
+              <StatusBadge status={t.priority} />
+              <StatusBadge status={t.status} />
+              <div className="flex gap-1">
+                <button onClick={() => setOpen(t)} className="text-xs text-gold hover:underline px-2">Reply</button>
+                {t.status !== "closed" && <button onClick={() => close(t.id)} className="text-xs text-muted-foreground hover:text-destructive px-2">Close</button>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </GlassCard>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }} onClick={e => e.stopPropagation()} className="glass-strong rounded-2xl shadow-elegant max-w-lg w-full p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Ticket #{open.id}</div>
+                  <div className="font-display text-xl text-gold-gradient">{open.subject}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{open.user} · {open.updated}</div>
+                </div>
+                <button onClick={() => setOpen(null)}><X className="h-5 w-5 text-muted-foreground hover:text-foreground" /></button>
+              </div>
+              <div className="bg-accent/30 rounded-lg p-4 text-sm text-muted-foreground mb-4">
+                Customer message: "Hi, I purchased a bundle 2 hours ago but haven't received it yet. Reference: ICN-3F2A. Please help."
+              </div>
+              <textarea rows={4} placeholder="Type your reply…" className="w-full rounded-lg bg-input/60 border border-gold/15 px-4 py-3 text-sm focus:outline-none focus:border-gold/50 resize-none mb-3" />
+              <div className="flex justify-end gap-2">
+                <GoldButton variant="ghost" onClick={() => setOpen(null)}>Cancel</GoldButton>
+                <GoldButton><Send className="h-4 w-4" /> Send Reply</GoldButton>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Search, UserX, UserCheck, Eye } from "lucide-react";
+import { AdminLayout, GlassCard, StatusBadge } from "@/components/admin/AdminLayout";
+import { mockUsers } from "@/lib/admin-data";
+export const Route = createFileRoute("/users")({
+  head: () => ({ meta: [{ title: "Users — ICONDATABASE" }, { name: "description", content: "User accounts, wallets, suspensions and referral tracking." }] }),
+  component: Users,
+});
+function Users() {
+  const [users, setUsers] = useState(mockUsers);
+  const [q, setQ] = useState("");
+  const filtered = useMemo(() => users.filter(u =>
+    q === "" || u.name.toLowerCase().includes(q.toLowerCase()) || u.email.toLowerCase().includes(q.toLowerCase()) || u.phone.includes(q)
+  ), [users, q]);
+  const toggle = (id: string) => setUsers(us => us.map(u => u.id === id ? { ...u, status: u.status === "active" ? "suspended" : "active" } : u));
+  return (
+    <AdminLayout title="Users" subtitle="Manage accounts, wallets, and referral activity.">
+      <GlassCard className="p-5">
+        <div className="relative max-w-md mb-5">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search users…" className="w-full h-10 rounded-lg bg-input/60 border border-gold/15 pl-10 pr-3 text-sm focus:outline-none focus:border-gold/50" />
+        </div>
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-sm">
+            <thead className="text-[11px] uppercase tracking-wider text-muted-foreground border-b border-gold/20">
+              <tr>
+                <th className="text-left py-3 font-medium">User</th>
+                <th className="text-left py-3 font-medium">Email</th>
+                <th className="text-right py-3 font-medium">Wallet</th>
+                <th className="text-right py-3 font-medium">Orders</th>
+                <th className="text-right py-3 font-medium">Referrals</th>
+                <th className="text-left py-3 font-medium pl-4">Status</th>
+                <th className="text-right py-3 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(u => (
+                <tr key={u.id} className="border-b border-border/30 hover:bg-accent/20 transition">
+                  <td className="py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-gold-gradient flex items-center justify-center text-primary-foreground font-bold text-sm">{u.name[0]}</div>
+                      <div>
+                        <div className="font-medium">{u.name}</div>
+                        <div className="text-xs text-muted-foreground font-mono">{u.phone}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 text-muted-foreground">{u.email}</td>
+                  <td className="py-3 text-right font-medium text-gold">GH₵ {u.walletBalance}</td>
+                  <td className="py-3 text-right">{u.orders}</td>
+                  <td className="py-3 text-right">{u.referrals}</td>
+                  <td className="py-3 pl-4"><StatusBadge status={u.status} /></td>
+                  <td className="py-3 text-right">
+                    <div className="inline-flex gap-1">
+                      <button className="p-1.5 rounded-md hover:bg-accent/60 text-muted-foreground hover:text-gold transition"><Eye className="h-4 w-4" /></button>
+                      <button onClick={() => toggle(u.id)} className="p-1.5 rounded-md hover:bg-accent/60 text-muted-foreground hover:text-destructive transition">
+                        {u.status === "active" ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </GlassCard>
+    </AdminLayout>
+  );
+}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Wallet, ArrowDownLeft, ArrowUpRight, Check, X } from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { stats, mockUsers } from "@/lib/admin-data";
+export const Route = createFileRoute("/wallet")({
+  head: () => ({ meta: [{ title: "Wallet — ICONDATABASE" }, { name: "description", content: "Wallet balance, deposits, withdrawals and transaction history." }] }),
+  component: WalletPage,
+});
+interface Tx { id: string; type: "deposit" | "withdrawal" | "purchase"; user: string; amount: number; status: "pending" | "successful" | "failed"; time: string; }
+const txns: Tx[] = mockUsers.slice(0, 10).map((u, i) => ({
+  id: `tx_${i}`, type: ["deposit","withdrawal","purchase","deposit"][i%4] as Tx["type"],
+  user: u.name, amount: Math.floor(20 + (i * 37) % 800), status: ["successful","pending","successful","failed"][i%4] as Tx["status"],
+  time: `${i + 1}h ago`,
+}));
+const withdrawals = mockUsers.slice(0, 5).map((u, i) => ({
+  id: `wd_${i}`, user: u.name, amount: 100 + i * 75, method: ["MTN MoMo","Vodafone Cash","Bank"][i%3], requested: `${i + 1}d ago`,
+}));
+function WalletPage() {
+  const [pending, setPending] = useState(withdrawals);
+  const decide = (id: string) => setPending(p => p.filter(w => w.id !== id));
+  return (
+    <AdminLayout title="Wallet System" subtitle="Platform balance, deposits, withdrawals and transactions.">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <GlassCard className="md:col-span-1 p-6 relative overflow-hidden border-gold/40">
+          <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gold/30 blur-3xl" />
+          <div className="relative">
+            <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">Platform Balance</div>
+            <div className="flex items-center gap-3">
+              <Wallet className="h-7 w-7 text-gold" />
+              <div className="font-display text-4xl font-bold text-gold-gradient">GH₵ {stats.walletBalance.toLocaleString()}</div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <GoldButton>Top Up</GoldButton>
+              <GoldButton variant="outline">Withdraw</GoldButton>
+            </div>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Deposits (30d)</div>
+          <div className="font-display text-3xl font-bold mt-2">GH₵ 82,450</div>
+          <div className="text-xs text-success mt-2 flex items-center gap-1"><ArrowDownLeft className="h-3 w-3" /> +14.2% MoM</div>
+        </GlassCard>
+        <GlassCard className="p-6">
+          <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Withdrawals (30d)</div>
+          <div className="font-display text-3xl font-bold mt-2">GH₵ 41,180</div>
+          <div className="text-xs text-warning mt-2 flex items-center gap-1"><ArrowUpRight className="h-3 w-3" /> {pending.length} pending</div>
+        </GlassCard>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-4">Pending Withdrawal Requests</h3>
+          <div className="space-y-3">
+            {pending.map(w => (
+              <div key={w.id} className="flex items-center gap-3 p-3 rounded-lg bg-accent/30 border border-gold/15">
+                <div className="h-10 w-10 rounded-full bg-gold-gradient flex items-center justify-center text-primary-foreground font-bold">{w.user[0]}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-sm truncate">{w.user}</div>
+                  <div className="text-xs text-muted-foreground">{w.method} · {w.requested}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-semibold text-gold">GH₵ {w.amount}</div>
+                </div>
+                <div className="flex gap-1">
+                  <button onClick={() => decide(w.id)} className="h-8 w-8 rounded-md bg-success/15 text-success hover:bg-success/25 flex items-center justify-center"><Check className="h-4 w-4" /></button>
+                  <button onClick={() => decide(w.id)} className="h-8 w-8 rounded-md bg-destructive/15 text-destructive hover:bg-destructive/25 flex items-center justify-center"><X className="h-4 w-4" /></button>
+                </div>
+              </div>
+            ))}
+            {pending.length === 0 && <div className="text-center text-muted-foreground text-sm py-6">No pending requests.</div>}
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-4">Recent Transactions</h3>
+          <div className="space-y-2">
+            {txns.map(t => (
+              <div key={t.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-accent/30 transition">
+                <div className={`h-9 w-9 rounded-lg flex items-center justify-center ${t.type === "deposit" ? "bg-success/15 text-success" : t.type === "withdrawal" ? "bg-warning/15 text-warning" : "bg-gold/15 text-gold"}`}>
+                  {t.type === "deposit" ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium truncate">{t.user}</div>
+                  <div className="text-xs text-muted-foreground capitalize">{t.type} · {t.time}</div>
+                </div>
+                <div className="text-right">
+                  <div className={`font-semibold text-sm ${t.type === "deposit" ? "text-success" : "text-foreground"}`}>{t.type === "deposit" ? "+" : "−"}GH₵{t.amount}</div>
+                  <StatusBadge status={t.status} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
+    </AdminLayout>
+  );
+}
+        "date-fns": "^4.1.0",
+        "embla-carousel-react": "^8.6.0",
+        "framer-motion": "^12.40.0",
+        "input-otp": "^1.4.2",
+        "lucide-react": "^0.575.0",
+    "flatted": ["flatted@3.4.2", "", {}, "sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA=="],
+    "framer-motion": ["framer-motion@12.40.0", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/framer-motion/-/framer-motion-12.40.0.tgz", { "dependencies": { "motion-dom": "^12.40.0", "motion-utils": "^12.39.0", "tslib": "^2.4.0" }, "peerDependencies": { "@emotion/is-prop-valid": "*", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@emotion/is-prop-valid", "react", "react-dom"] }, "sha512-uaBd3qC1v3KQqBEjwTUd183K6PbS+j0yR9w9VmEOLWA/tnUcSn8Xa3uck7t4dgpDoUss8xQTcj8W2L07lrnLFg=="],
+    "fsevents": ["fsevents@2.3.3", "", { "os": "darwin" }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
+    "minimatch": ["minimatch@3.1.5", "", { "dependencies": { "brace-expansion": "^1.1.7" } }, "sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w=="],
+    "motion-dom": ["motion-dom@12.40.0", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/motion-dom/-/motion-dom-12.40.0.tgz", { "dependencies": { "motion-utils": "^12.39.0" } }, "sha512-HxU3ZaBwNPVQUBQf1xxgq+7JrPNZvjLVxgbpEZL7RrWJnsxOf0/OM+yrHG9ogLQ31Do/r57Oz2gQWPK+6q62mg=="],
+    "motion-utils": ["motion-utils@12.39.0", "https://europe-west4-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/motion-utils/-/motion-utils-12.39.0.tgz", {}, "sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ=="],
+    "ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
+    "date-fns": "^4.1.0",
+    "embla-carousel-react": "^8.6.0",
+    "framer-motion": "^12.40.0",
+    "input-otp": "^1.4.2",
+    "lucide-react": "^0.575.0",
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as UsersRouteImport } from './routes/users'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as ReferralsRouteImport } from './routes/referrals'
+import { Route as PromotionsRouteImport } from './routes/promotions'
+import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as BundlesRouteImport } from './routes/bundles'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as IndexRouteImport } from './routes/index'
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsersRoute = UsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromotionsRoute = PromotionsRouteImport.update({
+  id: '/promotions',
+  path: '/promotions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BundlesRoute = BundlesRouteImport.update({
+  id: '/bundles',
+  path: '/bundles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
+  '/bundles': typeof BundlesRoute
+  '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
+  '/promotions': typeof PromotionsRoute
+  '/referrals': typeof ReferralsRoute
+  '/security': typeof SecurityRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/users': typeof UsersRoute
+  '/wallet': typeof WalletRoute
+}
+export interface FileRoutesByTo {
+  '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
+  '/bundles': typeof BundlesRoute
+  '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
+  '/promotions': typeof PromotionsRoute
+  '/referrals': typeof ReferralsRoute
+  '/security': typeof SecurityRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/users': typeof UsersRoute
+  '/wallet': typeof WalletRoute
+}
+export interface FileRoutesById {
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsRoute
+  '/bundles': typeof BundlesRoute
+  '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
+  '/promotions': typeof PromotionsRoute
+  '/referrals': typeof ReferralsRoute
+  '/security': typeof SecurityRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/users': typeof UsersRoute
+  '/wallet': typeof WalletRoute
+}
+export interface FileRouteTypes {
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/analytics'
+    | '/bundles'
+    | '/notifications'
+    | '/orders'
+    | '/promotions'
+    | '/referrals'
+    | '/security'
+    | '/settings'
+    | '/support'
+    | '/users'
+    | '/wallet'
+  fileRoutesByTo: FileRoutesByTo
+  to: '/'
+  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/analytics'
+    | '/bundles'
+    | '/notifications'
+    | '/orders'
+    | '/promotions'
+    | '/referrals'
+    | '/security'
+    | '/settings'
+    | '/support'
+    | '/users'
+    | '/wallet'
+  id:
+    | '__root__'
+    | '/'
+    | '/analytics'
+    | '/bundles'
+    | '/notifications'
+    | '/orders'
+    | '/promotions'
+    | '/referrals'
+    | '/security'
+    | '/settings'
+    | '/support'
+    | '/users'
+    | '/wallet'
+  fileRoutesById: FileRoutesById
+}
+export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
+  AnalyticsRoute: typeof AnalyticsRoute
+  BundlesRoute: typeof BundlesRoute
+  NotificationsRoute: typeof NotificationsRoute
+  OrdersRoute: typeof OrdersRoute
+  PromotionsRoute: typeof PromotionsRoute
+  ReferralsRoute: typeof ReferralsRoute
+  SecurityRoute: typeof SecurityRoute
+  SettingsRoute: typeof SettingsRoute
+  SupportRoute: typeof SupportRoute
+  UsersRoute: typeof UsersRoute
+  WalletRoute: typeof WalletRoute
+}
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/users': {
+      id: '/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/promotions': {
+      id: '/promotions'
+      path: '/promotions'
+      fullPath: '/promotions'
+      preLoaderRoute: typeof PromotionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bundles': {
+      id: '/bundles'
+      path: '/bundles'
+      fullPath: '/bundles'
+      preLoaderRoute: typeof BundlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AnalyticsRoute: AnalyticsRoute,
+  BundlesRoute: BundlesRoute,
+  NotificationsRoute: NotificationsRoute,
+  OrdersRoute: OrdersRoute,
+  PromotionsRoute: PromotionsRoute,
+  ReferralsRoute: ReferralsRoute,
+  SecurityRoute: SecurityRoute,
+  SettingsRoute: SettingsRoute,
+  SupportRoute: SupportRoute,
+  UsersRoute: UsersRoute,
+  WalletRoute: WalletRoute,
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Lovable App" },
+      { name: "description", content: "Lovable Generated Project" },
+      { name: "author", content: "Lovable" },
+      { property: "og:title", content: "Lovable App" },
+      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "ICONDATABASE — Admin Console" },
+      { name: "description", content: "Luxury enterprise admin console for ICONDATABASE data bundle platform." },
+      { property: "og:title", content: "ICONDATABASE — Admin Console" },
+      { property: "og:description", content: "Luxury enterprise admin console for ICONDATABASE." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:site", content: "@Lovable" },
+    ],
+    links: [
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" },
+      { rel: "stylesheet", href: appCss },
+    ],
+  }),
+import { createFileRoute } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import {
+  Wallet, ShoppingBag, Clock, CheckCircle2, XCircle, TrendingUp,
+  Activity, Zap, ArrowUpRight, Plus, Send, RefreshCw,
+} from "lucide-react";
+import { AdminLayout, GlassCard, GoldButton, StatusBadge } from "@/components/admin/AdminLayout";
+import { stats, mockOrders, revenueData, networkPerformance, dailyOrdersData } from "@/lib/admin-data";
+import {
+  AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid,
+  BarChart, Bar, PieChart, Pie, Cell,
+} from "recharts";
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Your App" },
+      { name: "description", content: "Replace this with a one-sentence description of your app." },
+      { property: "og:title", content: "Your App" },
+      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Dashboard — ICONDATABASE Admin" },
+      { name: "description", content: "Enterprise admin console for ICONDATABASE data bundle platform." },
+    ],
+  }),
+  component: Index,
+  component: Dashboard,
+});
+// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+function Index() {
+const statCards = [
+  { label: "Wallet Balance", value: `GH₵ ${stats.walletBalance.toLocaleString()}`, icon: Wallet, trend: "+12.4%", featured: true },
+  { label: "Total Orders", value: stats.totalOrders.toLocaleString(), icon: ShoppingBag, trend: "+8.2%" },
+  { label: "Today's Orders", value: stats.todayOrders, icon: Activity, trend: "+24%" },
+  { label: "Pending", value: stats.pendingOrders, icon: Clock, trend: "−3" },
+  { label: "Successful", value: stats.successfulOrders.toLocaleString(), icon: CheckCircle2, trend: "+9.1%" },
+  { label: "Failed", value: stats.failedOrders, icon: XCircle, trend: "−1.2%" },
+  { label: "Revenue (MTD)", value: `GH₵ ${stats.revenue.toLocaleString()}`, icon: TrendingUp, trend: "+18.6%" },
+  { label: "Active Users", value: stats.activeUsers.toLocaleString(), icon: Zap, trend: "+5.4%" },
+];
+const COLORS = ["oklch(0.82 0.16 86)", "oklch(0.72 0.17 155)", "oklch(0.65 0.18 30)", "oklch(0.6 0.15 280)"];
+function Dashboard() {
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center"
+      style={{ backgroundColor: "#fcfbf8" }}
+    <AdminLayout
+      title="Dashboard"
+      subtitle="Welcome back — here's what's happening across ICONDATABASE today."
+      actions={
+        <>
+          <GoldButton variant="outline"><RefreshCw className="h-4 w-4" /> Refresh</GoldButton>
+          <GoldButton><Plus className="h-4 w-4" /> New Order</GoldButton>
+        </>
+      }
+    >
+      <img
+        data-lovable-blank-page-placeholder="REMOVE_THIS"
+        src="https://cdn.gpteng.co/blank-app-v1.svg"
+        alt="Your app will live here!"
+      />
+    </div>
+      {/* Stats grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 lg:gap-4">
+        {statCards.map((s, i) => {
+          const Icon = s.icon;
+          return (
+            <motion.div
+              key={s.label}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+            >
+              <GlassCard className={`relative overflow-hidden p-4 lg:p-5 ${s.featured ? "border-gold/40" : ""}`}>
+                {s.featured && (
+                  <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-gold/20 blur-3xl" />
+                )}
+                <div className="relative flex items-start justify-between">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{s.label}</div>
+                    <div className={`mt-2 text-2xl lg:text-3xl font-semibold ${s.featured ? "text-gold-gradient font-display" : "text-foreground"}`}>{s.value}</div>
+                    <div className="mt-2 flex items-center gap-1 text-xs text-success">
+                      <ArrowUpRight className="h-3 w-3" /> {s.trend}
+                    </div>
+                  </div>
+                  <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${s.featured ? "bg-gold-gradient text-primary-foreground" : "bg-accent/60 text-gold"}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+              </GlassCard>
+            </motion.div>
+          );
+        })}
+      </div>
+      {/* Charts row */}
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <GlassCard className="lg:col-span-2 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-display text-lg font-semibold">Revenue Analytics</h3>
+              <p className="text-xs text-muted-foreground">Last 12 months</p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <span className="px-2 py-1 rounded-md bg-gold/10 text-gold border border-gold/30">Revenue</span>
+              <span className="px-2 py-1 rounded-md bg-accent/40 text-muted-foreground">Orders</span>
+            </div>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer>
+              <AreaChart data={revenueData}>
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="oklch(0.82 0.16 86)" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="oklch(0.82 0.16 86)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="oklch(0.3 0.02 86 / 0.2)" strokeDasharray="3 3" />
+                <XAxis dataKey="month" stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <YAxis stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <Tooltip contentStyle={{ background: "oklch(0.16 0.008 90)", border: "1px solid oklch(0.82 0.16 86 / 0.3)", borderRadius: 8 }} />
+                <Area type="monotone" dataKey="revenue" stroke="oklch(0.82 0.16 86)" strokeWidth={2} fill="url(#g1)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-1">Network Share</h3>
+          <p className="text-xs text-muted-foreground mb-4">Order distribution by network</p>
+          <div className="h-48">
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie data={networkPerformance} dataKey="share" nameKey="network" innerRadius={50} outerRadius={75} paddingAngle={3}>
+                  {networkPerformance.map((_, i) => <Cell key={i} fill={COLORS[i]} stroke="transparent" />)}
+                </Pie>
+                <Tooltip contentStyle={{ background: "oklch(0.16 0.008 90)", border: "1px solid oklch(0.82 0.16 86 / 0.3)", borderRadius: 8 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
+            {networkPerformance.map((n, i) => (
+              <div key={n.network} className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full" style={{ background: COLORS[i] }} />
+                <span className="text-muted-foreground">{n.network}</span>
+                <span className="ml-auto font-medium">{n.share}%</span>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </div>
+      <div className="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <GlassCard className="lg:col-span-2 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-display text-lg font-semibold">Daily Orders</h3>
+            <span className="text-xs text-muted-foreground">Last 14 days</span>
+          </div>
+          <div className="h-56">
+            <ResponsiveContainer>
+              <BarChart data={dailyOrdersData}>
+                <CartesianGrid stroke="oklch(0.3 0.02 86 / 0.2)" strokeDasharray="3 3" />
+                <XAxis dataKey="day" stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <YAxis stroke="oklch(0.68 0.02 90)" fontSize={11} />
+                <Tooltip contentStyle={{ background: "oklch(0.16 0.008 90)", border: "1px solid oklch(0.82 0.16 86 / 0.3)", borderRadius: 8 }} />
+                <Bar dataKey="orders" fill="oklch(0.82 0.16 86)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="failed" fill="oklch(0.62 0.22 22)" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5">
+          <h3 className="font-display text-lg font-semibold mb-4">Quick Actions</h3>
+          <div className="space-y-2">
+            {[
+              { icon: Plus, label: "Add New Bundle", to: "/bundles" },
+              { icon: Send, label: "Send Broadcast", to: "/notifications" },
+              { icon: Wallet, label: "Review Withdrawals", to: "/wallet" },
+              { icon: ShoppingBag, label: "Process Pending Orders", to: "/orders" },
+            ].map((a) => {
+              const Icon = a.icon;
+              return (
+                <a key={a.label} href={a.to} className="flex items-center gap-3 rounded-lg p-3 hover:bg-accent/40 border border-transparent hover:border-gold/30 transition group">
+                  <div className="h-9 w-9 rounded-lg bg-gold/10 flex items-center justify-center text-gold group-hover:bg-gold-gradient group-hover:text-primary-foreground transition">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="text-sm font-medium">{a.label}</span>
+                  <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground group-hover:text-gold" />
+                </a>
+              );
+            })}
+          </div>
+        </GlassCard>
+      </div>
+      {/* Recent orders */}
+      <GlassCard className="mt-4 p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="font-display text-lg font-semibold">Recent Orders</h3>
+            <p className="text-xs text-muted-foreground">Live order feed</p>
+          </div>
+          <a href="/orders" className="text-xs text-gold hover:underline">View all →</a>
+        </div>
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-sm">
+            <thead className="text-[11px] uppercase tracking-wider text-muted-foreground border-b border-gold/20">
+              <tr>
+                <th className="text-left py-3 font-medium">Reference</th>
+                <th className="text-left py-3 font-medium">User</th>
+                <th className="text-left py-3 font-medium">Network</th>
+                <th className="text-left py-3 font-medium">Bundle</th>
+                <th className="text-right py-3 font-medium">Amount</th>
+                <th className="text-left py-3 font-medium pl-4">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockOrders.slice(0, 7).map((o) => (
+                <tr key={o.id} className="border-b border-border/30 hover:bg-accent/20 transition">
+                  <td className="py-3 font-mono text-xs text-gold">{o.reference}</td>
+                  <td className="py-3">{o.user}</td>
+                  <td className="py-3"><span className="text-xs px-2 py-0.5 rounded bg-accent/60">{o.network}</span></td>
+                  <td className="py-3 text-muted-foreground">{o.bundle}</td>
+                  <td className="py-3 text-right font-medium">GH₵ {o.amount}</td>
+                  <td className="py-3 pl-4"><StatusBadge status={o.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </GlassCard>
+    </AdminLayout>
+  );
+}
+@custom-variant dark (&:is(.dark *));
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-muted: var(--gold-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-display: "Playfair Display", "Cormorant Garamond", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --radius: 0.75rem;
+  /* Luxury black & gold */
+  --background: oklch(0.14 0.005 90);
+  --foreground: oklch(0.96 0.01 90);
+  --card: oklch(0.18 0.008 90);
+  --card-foreground: oklch(0.96 0.01 90);
+  --popover: oklch(0.16 0.008 90);
+  --popover-foreground: oklch(0.96 0.01 90);
+  --primary: oklch(0.82 0.16 86);
+  --primary-foreground: oklch(0.14 0.005 90);
+  --secondary: oklch(0.22 0.01 90);
+  --secondary-foreground: oklch(0.96 0.01 90);
+  --muted: oklch(0.22 0.01 90);
+  --muted-foreground: oklch(0.68 0.02 90);
+  --accent: oklch(0.28 0.04 86);
+  --accent-foreground: oklch(0.96 0.01 90);
+  --destructive: oklch(0.62 0.22 22);
+  --destructive-foreground: oklch(0.98 0.01 90);
+  --success: oklch(0.72 0.17 155);
+  --success-foreground: oklch(0.14 0.005 90);
+  --warning: oklch(0.82 0.16 70);
+  --warning-foreground: oklch(0.14 0.005 90);
+  --gold: oklch(0.82 0.16 86);
+  --gold-bright: oklch(0.9 0.18 92);
+  --gold-muted: oklch(0.55 0.1 86);
+  --border: oklch(0.3 0.02 86 / 50%);
+  --input: oklch(0.25 0.015 86);
+  --ring: oklch(0.82 0.16 86);
+  --chart-1: oklch(0.82 0.16 86);
+  --chart-2: oklch(0.72 0.17 155);
+  --chart-3: oklch(0.65 0.18 30);
+  --chart-4: oklch(0.6 0.15 280);
+  --chart-5: oklch(0.7 0.14 200);
+  --sidebar: oklch(0.11 0.005 90);
+  --sidebar-foreground: oklch(0.92 0.01 90);
+  --sidebar-primary: oklch(0.82 0.16 86);
+  --sidebar-primary-foreground: oklch(0.14 0.005 90);
+  --sidebar-accent: oklch(0.2 0.015 86);
+  --sidebar-accent-foreground: oklch(0.96 0.01 90);
+  --sidebar-border: oklch(0.3 0.02 86 / 30%);
+  --sidebar-ring: oklch(0.82 0.16 86);
+  --gradient-gold: linear-gradient(135deg, oklch(0.82 0.16 86), oklch(0.9 0.18 92), oklch(0.62 0.13 70));
+  --gradient-dark: linear-gradient(180deg, oklch(0.14 0.005 90), oklch(0.1 0.005 90));
+  --gradient-card: linear-gradient(135deg, oklch(0.2 0.01 86 / 80%), oklch(0.14 0.005 90 / 80%));
+  --shadow-gold: 0 8px 32px -8px oklch(0.82 0.16 86 / 35%);
+  --shadow-elegant: 0 20px 60px -20px oklch(0 0 0 / 60%);
+  --glow-gold: 0 0 40px oklch(0.82 0.16 86 / 30%);
+}
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+.dark { color-scheme: dark; }
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  * { border-color: var(--color-border); }
+  html, body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    background-image:
+      radial-gradient(ellipse at top left, oklch(0.82 0.16 86 / 0.08), transparent 50%),
+      radial-gradient(ellipse at bottom right, oklch(0.82 0.16 86 / 0.05), transparent 50%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: oklch(0.3 0.02 86 / 50%); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: oklch(0.82 0.16 86 / 50%); }
+}
+@utility glass {
+  background: linear-gradient(135deg, oklch(1 0 0 / 0.04), oklch(1 0 0 / 0.01));
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid oklch(0.82 0.16 86 / 0.15);
+}
+@utility glass-strong {
+  background: linear-gradient(135deg, oklch(0.2 0.01 86 / 0.7), oklch(0.14 0.005 90 / 0.7));
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid oklch(0.82 0.16 86 / 0.2);
+}
+@utility text-gold-gradient {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gold-gradient {
+  background: var(--gradient-gold);
+}
+@utility shadow-gold {
+  box-shadow: var(--shadow-gold);
+}
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+@utility glow-gold {
+  box-shadow: var(--glow-gold);
+}
+@utility border-gold {
+  border-color: oklch(0.82 0.16 86 / 0.4);
+}
